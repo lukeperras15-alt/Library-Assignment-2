@@ -1,0 +1,203 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-image: url('images/background.png');
+    color: #333;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    max-width: 800px;
+    text-align: center;
+    position: relative;
+}
+
+header h1 {
+    color: #026e00;
+    margin-bottom: 10px;
+}
+
+.features {
+    margin-top: 30px;
+    text-align: left;
+}
+
+.features ul {
+    line-height: 1.6;
+}
+
+.btn {
+    display: inline-block;
+    background-color: #026e00;
+    color: #ffffff;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    margin-top: 15px;
+    transition: background-color 0.2s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.btn:hover {
+    background-color: #025200;
+}
+
+.btn-block {
+    display: block;
+    width: 100%;
+}
+
+.form-container {
+    max-width: 400px;
+}
+
+.login-form {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label{
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #026e00;
+    box-shadow: 0 0 5px rgba(2, 110, 0, 0.2);
+}
+
+.form-footer {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+.form-footer a {
+    color: #026e00;
+    text-decoration: none;
+}
+
+.form-footer a:hover {
+    text-decoration: underline;
+}
+
+.dashboard-layout {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+    text-align: left;
+    align-items: flex-start;
+    width: 825px;
+}
+
+.panel {
+    background-color: #f9f9fc;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.book-panel {
+    flex: 2;
+}
+
+.user-panel {
+    flex: 1;
+}
+
+.panel h3 {
+    margin-top: 0;
+    border-bottom: 2px solid #026e00;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+.book-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.book-list label {
+    display: block;
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.book-list label:hover {
+    background: #eef7ee;
+}
+
+.book-list input {
+    margin-right: 10px;
+}
+
+.borrow-btn {
+    margin-top: 20px;
+}
+
+.highlight-email {
+    color: #026e00;
+    font-weight: bold;
+    word-break: break-all;
+    margin-bottom: 30px;
+    font-size: 15px;
+}
+
+.logout-btn {
+    background-color: #d9534f;
+}
+
+.logout-btn:hover {
+    background-color: #c9302c;
+}
+
+.top-right-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    margin-top: 0;
+    padding: 8px 15px;
+    font-size: 14px;
+}
+
+.btn:disabled {
+    background-color: #cccccc;
+    color: #666666;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn:disabled:hover {
+    background-color: #cccccc;
+}

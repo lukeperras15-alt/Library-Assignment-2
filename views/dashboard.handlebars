@@ -1,0 +1,44 @@
+<a href="/logout" class="btn logout-btn top-right-btn">Log Out</a>
+
+{{> heading}}
+
+<div class="dashboard-layout">
+    <div class="panel book-panel">
+        <h3>Available Titles</h3>
+
+        <form id="borrow-form" action="/borrow" method="POST" class="book-list">
+            {{#if availableBooks.length}}
+                {{#each availableBooks}}
+                <label>
+                    <input type="checkbox" name="book" value="{{this.title}}">
+                    <strong>{{this.title}}</strong> by {{this.author}}
+                </label>
+                {{/each}}
+                <button type="submit" id="borrow-btn" class="btn btn-block borrow-btn" disabled>Borrow Selected</button>
+            {{else}}
+                <p>No books are currently available</p>
+            {{/if}}    
+        </form>
+    </div>
+
+    <div class="panel user-panel">
+        <h3>Account Info</h3>
+        <p><strong>Signed in as:</strong></p>
+        <p class="highlight-email">{{userEmail}}</p>
+
+        <h4>Your Borrowed Books</h4>
+        <form id="return-form" action="/return" method="POST" class="book-list">
+            {{#if borrowedBooks.length}}
+                {{#each borrowedBooks}}
+                <label>
+                    <input type="checkbox" name="book" value="{{this.title}}">
+                    <strong>{{this.title}}</strong> by {{this.author}}
+                </label>
+                {{/each}}
+                <button type="submit" id="return-btn" class="btn btn-block" style="margin-top: 15px;" disabled>Return Selected</button>
+            {{else}}
+                <p style="font-size: 14pz; color: #666">You haven't borrowed any books yet.</p>
+            {{/if}}
+        </form>
+    </div>
+</div>
