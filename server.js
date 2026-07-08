@@ -132,3 +132,5 @@ app.listen(PORT, () => {
     console.log(`Server is successfully running!`);
     console.log(`Visit: http://localhost:${PORT}`);
 });
+
+module.exports = app;
