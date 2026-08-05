@@ -41,9 +41,9 @@ app.set('trust proxy', 1);
 app.use(session({
     cookieName: "MySession",
     secret: strRandom,
-    resave: false,
-    saveUninitialized: false,
-    cookie: { maxAge: 3000 * 60 },
+    resave: true,
+    saveUninitialized: true,
+    cookie: { maxAge: 3000 * 60, path: '/' },
     store: MongoStore.create({
         mongoUrl: process.env.MONGO_URI
     })
