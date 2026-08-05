@@ -143,6 +143,10 @@ app.post('/borrow', async (req, res) => {
 });
 
 app.post('/return', async (req, res) => {
+    if (!req.session || !req.session.user) {
+        return res.redirect('/');
+    }
+    
     let returnedBooks = req.body.book;
 
     if(!returnedBooks) return res.redirect('/dashboard');
