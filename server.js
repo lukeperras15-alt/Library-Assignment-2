@@ -115,6 +115,11 @@ app.get('/dashboard', async (req, res) => {
 });
 
 app.post('/borrow', async (req, res) => {
+    if (!req.session || !req.session.user) {
+        console.log("FAILED: No session found!");
+        return res.redirect('/');
+    }
+    
     let selectedBooks = req.body.book;
 
     if (!selectedBooks) return res.redirect('/dashboard');
@@ -146,7 +151,7 @@ app.post('/return', async (req, res) => {
     if (!req.session || !req.session.user) {
         return res.redirect('/');
     }
-    
+
     let returnedBooks = req.body.book;
 
     if(!returnedBooks) return res.redirect('/dashboard');
