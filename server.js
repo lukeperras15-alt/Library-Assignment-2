@@ -35,13 +35,15 @@ app.use(express.static(path.join(__dirname, 'public')));
 //Middleware to parse data from forms
 app.use(express.urlencoded({ extended: true}));
 
+app.set('trust proxy', 1);
+
 //Configuring Express Session (web session and cookies)
 app.use(session({
     cookieName: "MySession",
     secret: strRandom,
     resave: false,
     saveUninitialized: false,
-    cookie: { secure:true, maxAge: 3000 * 60 },
+    cookie: { maxAge: 3000 * 60 },
     store: MongoStore.create({
         mongoUrl: process.env.MONGO_URI
     })
