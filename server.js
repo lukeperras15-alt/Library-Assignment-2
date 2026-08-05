@@ -41,7 +41,7 @@ app.use(session({
     secret: strRandom,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 3000 * 60 },
+    cookie: { secure:true, maxAge: 3000 * 60 },
     store: MongoStore.create({
         mongoUrl: process.env.MONGO_URI
     })
