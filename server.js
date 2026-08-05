@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 //all the modules necessary to make app run
 const express = require('express');
 const { engine } = require('express-handlebars');
@@ -5,11 +7,19 @@ const session = require('express-session');
 const randomStr = require('randomstring');
 const path = require('path');
 const fs = require('fs');
+const mongoose = require('mongoose');
+
+const Book = require('./models/Book');
+const Client = require('./models/Client');
 
 var strRandom = randomStr.generate();
 
 const app = express();
 const PORT = 3000;
+
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => console.log('Successfully connected to MongoDB Atlas!'))
+    .catch(err => console.error('MongoDB connection error:', err));
 
 //Using handlebars as the view engine
 app.engine('handlebars', engine());
@@ -59,66 +69,98 @@ app.post('/login', (req, res) => {
 });
 
 //Dashboard page protected by Session
-app.get('/dashboard', (req, res) => {
+app.get('/dashboard', async (req, res) => {
     //check if the session cookie exists
     if(!req.session.user) {
         return res.redirect('/');
     }
 
-    const allBooks = JSON.parse(fs.readFileSync(path.join(__dirname, 'books.json'), 'utf8'));
-    const availableBooks = allBooks.filter(book => book.available === true);
-    const borrowedBooks = allBooks.filter(book => book.available === false);
+    try {
+        let currentClient = await Client.findOne({ username: req.session.user.email }).populate('IDBooksBorrowed');
 
+        const allClients = await Client.find({});
+        let allBorrowedBookIds = [];
 
-    res.render('dashboard', {
-        userEmail: req.session.user.email,
-        availableBooks: availableBooks,
-        borrowedBooks: borrowedBooks
+        allClients.forEach(client => {
+            if (client.IDBooksBorrowed && client.IDBooksBorrowed.length > 0) {
+                // Convert ObjectIds to strings and push them into our master list
+                const stringIds = client.IDBooksBorrowed.map(id => id.toString());
+                allBorrowedBookIds.push(...stringIds);
+            }
+        });
+        
+        const allBooks = await Book.find({});
+
+        const availableBooks = allBooks.filter(book => !allBorrowedBookIds.includes(book._id.toString()));
+
+        const myBorrowedBooks = currentClient.IDBooksBorrowed || [];
+
+        res.render('dashboard', {
+            userEmail: req.session.user.email,
+            availableBooks: availableBooks.map(b => b.toObject()),
+            borrowedBooks: myBorrowedBooks.map(b => b.toObject ? b.toObject(): b)
     });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Database error occured");
+    }
 });
 
-app.post('/borrow', (req, res) => {
+app.post('/borrow', async (req, res) => {
     let selectedBooks = req.body.book;
 
     if (!selectedBooks) return res.redirect('/dashboard');
 
     if(!Array.isArray(selectedBooks)) selectedBooks = [selectedBooks];
 
-    const allBooks = JSON.parse(fs.readFileSync(path.join(__dirname, 'books.json'), 'utf8'));
+    try {
+        const booksToBorrow = await Book.find({ title: { $in: selectedBooks} });
+        const bookIds = booksToBorrow.map(book => book._id);
 
-    selectedBooks.forEach(title => {
-        const bookIndex = allBooks.findIndex(b => b.title === title);
+        await Client.findOneAndUpdate(
+            { username: req.session.user.email },
+            { $addToSet: { IDBooksBorrowed: { $each: bookIds } } }
+        );
 
-        if(bookIndex !== -1 && allBooks[bookIndex].available) {
-            allBooks[bookIndex].available = false;
+        await Book.updateMany(
+            { _id: { $in: bookIds } },
+            { $set: { available: false } }
+        );
 
-        }
-    });
-
-    fs.writeFileSync(path.join(__dirname, 'books.json'), JSON.stringify(allBooks, null, 2));
-
-    res.redirect('/dashboard');
+        res.redirect('/dashboard');
+    } catch (error) {
+        console.error("Borrow Error:", error);
+        res.status(500).send("an error occured while borrowing.");
+    }
 });
 
-app.post('/return', (req, res) => {
+app.post('/return', async (req, res) => {
     let returnedBooks = req.body.book;
 
     if(!returnedBooks) return res.redirect('/dashboard');
+
     if(!Array.isArray(returnedBooks)) { returnedBooks = [returnedBooks]; }
 
-    const allBooks = JSON.parse(fs.readFileSync(path.join(__dirname, 'books.json'), 'utf8'));
+    try {
+        const booksToReturn = await Book.find({ title: { $in: returnedBooks } });
 
-    returnedBooks.forEach(title => {
-        const bookIndex = allBooks.findIndex(b => b.title === title);
-        if (bookIndex !== -1) {
-            allBooks[bookIndex].available = true;
-        }
+        const bookIds = booksToReturn.map(book => book._id);
 
-    });
+        await Client.findOneAndUpdate(
+            { username: req.session.user.email },
+            { $pullAll: { IDBooksBorrowed: bookIds } }
+        );
 
-    fs.writeFileSync(path.join(__dirname, 'books.json'), JSON.stringify(allBooks, null, 2));
+        await Book.updateMany(
+            {_id: { $in: bookIds } },
+            { $set: {available: true } }
+        );
 
-    res.redirect('/dashboard');
+        res.redirect('dashboard');
+    } catch (error) {
+        console.error("Return Error:", error);
+        res.status(500).send("An error occured while returning.");
+    }
 });
 
 app.get('/logout', (req, res) => {
