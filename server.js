@@ -151,17 +151,11 @@ app.post('/return', async (req, res) => {
 
     try {
         const booksToReturn = await Book.find({ title: { $in: returnedBooks } });
-
         const bookIds = booksToReturn.map(book => book._id);
 
         await Client.findOneAndUpdate(
             { username: req.session.user.email },
             { $pullAll: { IDBooksBorrowed: bookIds } }
-        );
-
-        await Book.updateMany(
-            {_id: { $in: bookIds } },
-            { $set: {available: true } }
         );
 
         res.redirect('dashboard');
