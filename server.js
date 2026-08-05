@@ -69,7 +69,13 @@ app.post('/login', (req, res) => {
         req.session.user = {
             email: email,
         };
-        res.redirect('/dashboard');
+        req.session.save((err) => {
+            if (err) {
+                console.error("Session save error:", err);
+                return res.render('login', { error: "Server error saving session. Please try again." });
+            }
+            res.redirect('/dashboard');
+        });
     } else {
         //Invalid crendentials rerenders login page and displays error
         res.render('login', { error: "Invalid credentials. Please try again." });
@@ -119,7 +125,7 @@ app.post('/borrow', async (req, res) => {
         console.log("FAILED: No session found!");
         return res.redirect('/');
     }
-    
+
     let selectedBooks = req.body.book;
 
     if (!selectedBooks) return res.redirect('/dashboard');
