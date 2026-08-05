@@ -8,6 +8,9 @@ const randomStr = require('randomstring');
 const path = require('path');
 const fs = require('fs');
 const mongoose = require('mongoose');
+const connectMongo = require('connect-mongo');
+
+const MongoStore = connectMongo.default || connectMongo;
 
 const Book = require('./models/Book');
 const Client = require('./models/Client');
@@ -38,7 +41,10 @@ app.use(session({
     secret: strRandom,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 3000 * 60 }
+    cookie: { maxAge: 3000 * 60 },
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGO_URI
+    })
 }));
 
 //Render the landing page
