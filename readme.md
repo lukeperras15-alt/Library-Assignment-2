@@ -37,7 +37,7 @@ Before running this project locally, make sure you have:
 1. **Clone the repository:**
 
    ```
-   git clone <your-repository-url>
+   git clone https://github.com/lukeperras15-alt/Library-Assignment-2.git
    cd LibraryAssignment
    
    ```
